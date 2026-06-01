@@ -2,27 +2,59 @@ package com.shiro.mapper;
 
 import com.shiro.pojo.Emp;
 import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
+import java.util.Map;
 
-
-/*
-* 员工信息
-* */
+/**
+ * 员工信息
+ */
 @Mapper
 public interface EmpMapper {
 
     /**
-     * 查询总记录数
+     * 条件分页查询
      */
-    @Select("select count(*) from emp e left join dept d on e.dept_id = d.id ")
-    public Long count();
+    List<Emp> page(String name, Integer gender, String begin, String end,
+                   Integer start, Integer pageSize);
 
     /**
-     * 查询所有的员工及其对应的部门名称
+     * 条件查询总记录数
      */
-    @Select("select e.*, d.name deptName from emp as e left join dept as d on e.dept_id = d.id limit #{start}, #{pageSize}")
-    public List<Emp> list(Integer start , Integer pageSize);
+    Long count(String name, Integer gender, String begin, String end);
 
+    /**
+     * 查询全部员工
+     */
+    List<Emp> list();
+
+    /**
+     * 根据ID查询员工
+     */
+    Emp getById(Integer id);
+
+    /**
+     * 批量删除员工
+     */
+    void deleteByIds(List<Integer> ids);
+
+    /**
+     * 新增员工
+     */
+    void insert(Emp emp);
+
+    /**
+     * 更新员工
+     */
+    void update(Emp emp);
+
+    /**
+     * 职位统计
+     */
+    List<Map<String, Object>> statJob();
+
+    /**
+     * 性别统计
+     */
+    List<Map<String, Object>> statGender();
 }
