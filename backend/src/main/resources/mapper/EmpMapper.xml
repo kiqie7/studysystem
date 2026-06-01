@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shiro.mapper.EmpMapper">
+
+    <!-- 条件分页查询 -->
+    <select id="page" resultType="com.shiro.pojo.Emp">
+        select e.*, d.name deptName
+        from emp e left join dept d on e.dept_id = d.id
+        <where>
+            <if test="name != null and name != ''">
+                and e.name like concat('%', #{name}, '%')
+            </if>
+            <if test="gender != null">
+                and e.gender = #{gender}
+            </if>
+            <if test="begin != null">
+                and e.entry_date &gt;= #{begin}
+            </if>
+            <if test="end != null">
+                and e.entry_date &lt;= #{end}
+            </if>
+        </where>
+        order by e.update_time desc
+        limit #{start}, #{pageSize}
+    </select>
+
+    <!-- 条件查询总记录数 -->
+    <select id="count" resultType="java.lang.Long">
+        select count(*) from emp
+        <where>
+            <if test="name != null and name != ''">
+                and name like concat('%', #{name}, '%')
+            </if>
+            <if test="gender != null">
+                and gender = #{gender}
+            </if>
+            <if test="begin != null">
+                and entry_date &gt;= #{begin}
+            </if>
+            <if test="end != null">
+                and entry_date &lt;= #{end}
+            </if>
+        </where>
+    </select>
+
+    <!-- 查询全部员工 -->
+    <select id="list" resultType="com.shiro.pojo.Emp">
+        select e.*, d.name deptName
+        from emp e left join dept d on e.dept_id = d.id
+        order by e.update_time desc
+    </select>
+
+    <!-- 根据ID查询员工(关联部门) -->
+    <select id="getById" resultType="com.shiro.pojo.Emp">
+        select e.*, d.name deptName
+        from emp e left join dept d on e.dept_id = d.id
+        where e.id = #{id}
+    </select>
+
+    <!-- 批量删除员工 -->
+    <delete id="deleteByIds">
+        delete from emp where id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 新增员工，返回自增主键 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into emp(username, password, name, gender, phone, job, salary, image, entry_date, dept_id, create_time, update_time)
+        values(#{username}, #{password}, #{name}, #{gender}, #{phone}, #{job}, #{salary}, #{image}, #{entryDate}, #{deptId}, #{createTime}, #{updateTime})
+    </insert>
+
+    <!-- 动态更新员工 -->
+    <update id="update">
+        update emp
+        <set>
+            <if test="username != null and username != ''">
+                username = #{username},
+            </if>
+            <if test="password != null and password != ''">
+                password = #{password},
+            </if>
+            <if test="name != null and name != ''">
+                name = #{name},
+            </if>
+            <if test="gender != null">
+                gender = #{gender},
+            </if>
+            <if test="phone != null and phone != ''">
+                phone = #{phone},
+            </if>
+            <if test="job != null">
+                job = #{job},
+            </if>
+            <if test="salary != null">
+                salary = #{salary},
+            </if>
+            <if test="image != null and image != ''">
+                image = #{image},
+            </if>
+            <if test="entryDate != null">
+                entry_date = #{entryDate},
+            </if>
+            <if test="deptId != null">
+                dept_id = #{deptId},
+            </if>
+            <if test="updateTime != null">
+                update_time = #{updateTime},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <!-- 职位统计 -->
+    <select id="statJob" resultType="java.util.Map">
+        select
+            case job
+                when 1 then '班主任'
+                when 2 then '讲师'
+                when 3 then '学工主管'
+                when 4 then '教研主管'
+                when 5 then '咨询师'
+            end as name,
+            count(*) as value
+        from emp
+        where job is not null
+        group by job
+    </select>
+
+    <!-- 性别统计 -->
+    <select id="statGender" resultType="java.util.Map">
+        select
+            case gender
+                when 1 then '男'
+                when 2 then '女'
+            end as name,
+            count(*) as value
+        from emp
+        group by gender
+    </select>
+</mapper>
